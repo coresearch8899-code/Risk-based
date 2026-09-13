@@ -1,0 +1,111 @@
+{
+  "model1_univariate": {
+    "label": "IRR ~ RPAF",
+    "params": {
+      "Intercept": -1.8548,
+      "RPAF_Score": 0.145
+    },
+    "se": {
+      "Intercept": 1.3696,
+      "RPAF_Score": 0.0191
+    },
+    "pvalues": {
+      "Intercept": 0.182722,
+      "RPAF_Score": 0.0
+    },
+    "r2": 0.5737,
+    "adj_r2": 0.5638,
+    "n": 45
+  },
+  "model2_multivariate_conventional": {
+    "label": "IRR ~ RPAF + ln(capacity) + institution_type + vintage",
+    "params": {
+      "Intercept": -5.759,
+      "C(Institution_type)[T.Government building]": -1.0503,
+      "C(Institution_type)[T.Hospital]": -1.4651,
+      "C(Institution_type)[T.University]": -0.892,
+      "RPAF_Score": 0.1504,
+      "ln_capacity": 0.9031,
+      "vintage": -0.2033
+    },
+    "se": {
+      "Intercept": 1.5361,
+      "C(Institution_type)[T.Government building]": 0.7964,
+      "C(Institution_type)[T.Hospital]": 0.8234,
+      "C(Institution_type)[T.University]": 0.7707,
+      "RPAF_Score": 0.0149,
+      "ln_capacity": 0.1896,
+      "vintage": 0.0849
+    },
+    "pvalues": {
+      "Intercept": 0.00059,
+      "C(Institution_type)[T.Government building]": 0.195104,
+      "C(Institution_type)[T.Hospital]": 0.083176,
+      "C(Institution_type)[T.University]": 0.254372,
+      "RPAF_Score": 0.0,
+      "ln_capacity": 2.8e-05,
+      "vintage": 0.021598
+    },
+    "r2": 0.792,
+    "adj_r2": 0.7591,
+    "n": 45
+  },
+  "model2_multivariate_clustered": {
+    "label": "same, country-clustered SE (6 clusters)",
+    "params": {
+      "Intercept": -5.759,
+      "C(Institution_type)[T.Government building]": -1.0503,
+      "C(Institution_type)[T.Hospital]": -1.4651,
+      "C(Institution_type)[T.University]": -0.892,
+      "RPAF_Score": 0.1504,
+      "ln_capacity": 0.9031,
+      "vintage": -0.2033
+    },
+    "se": {
+      "Intercept": 0.8804,
+      "C(Institution_type)[T.Government building]": 0.5045,
+      "C(Institution_type)[T.Hospital]": 0.6316,
+      "C(Institution_type)[T.University]": 0.3397,
+      "RPAF_Score": 0.0104,
+      "ln_capacity": 0.2315,
+      "vintage": 0.24
+    },
+    "pvalues": {
+      "Intercept": 0.0,
+      "C(Institution_type)[T.Government building]": 0.037329,
+      "C(Institution_type)[T.Hospital]": 0.020357,
+      "C(Institution_type)[T.University]": 0.008635,
+      "RPAF_Score": 0.0,
+      "ln_capacity": 9.6e-05,
+      "vintage": 0.396803
+    },
+    "r2": 0.792,
+    "adj_r2": 0.7591,
+    "n": 45
+  },
+  "vif": {
+    "const": 1.0,
+    "RPAF_Score": 1.007,
+    "ln_capacity": 1.167,
+    "vintage": 1.173
+  },
+  "irr_by_institution_type": {
+    "Commercial": {
+      "mean": 7.8,
+      "count": 1
+    },
+    "Government building": {
+      "mean": 8.358333333333333,
+      "count": 12
+    },
+    "Hospital": {
+      "mean": 7.8625,
+      "count": 8
+    },
+    "University": {
+      "mean": 8.826666666666666,
+      "count": 24
+    }
+  },
+  "corr_rpaf_capacity": 0.0488
+}

@@ -30,6 +30,9 @@ def main():
     import rpaf_model           as rm
     import validation_analysis  as va
     import multivariate_validation as mv
+    import monte_carlo          as mc
+    import heatmap_analysis     as hm
+    import bootstrap_validation as bv
 
     step("Financial Model — self-consumption + net-billing (NPV, IRR, BCR, LCOE, "
          "Sensitivity, Tornado, Net-billing sweep)", fm.main)
@@ -39,10 +42,16 @@ def main():
          va.main)
     step("Multivariate Validation — controls for scale/vintage/institution type, "
          "VIF, country-clustered SEs", mv.main)
+    step("Monte Carlo Probabilistic Risk Analysis (Table 8, Fig. 6)",
+         mc.main)
+    step("Two-Dimensional Viability Frontier (Fig. 7)",
+         hm.main)
+    step("Bootstrap + Leave-One-Country-Out Validation (Tables 9-10)",
+         bv.main)
 
     if not args.skip_figures:
         import figures as fg
-        step("Figure Generation (Fig 1-5, main text; FigS1-2, supplementary)", fg.main)
+        step("Figure Generation (Fig 1-7, main text; FigS1-3, supplementary)", fg.main)
     else:
         print("\n[Skipped] Figure generation (--skip-figures)")
 

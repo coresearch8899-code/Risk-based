@@ -4,14 +4,16 @@ figures.py
 Generate all manuscript figures.
 Main text: Fig1 (cash flow), Fig2 (tornado), Fig3 (net-billing sensitivity),
            Fig4 (RPAF bar/ranking), Fig5 (RPAF univariate + multivariate
-           partial-effect).
+           partial-effect), Fig6 (Monte Carlo NPV/IRR distributions),
+           Fig7 (2D self-consumption x export-credit viability frontier).
 Supplementary: FigS1 (RPAF radar), FigS2 (standalone validation scatter with
            95% CI band), FigS3 (regression diagnostics: residual-vs-fitted
            and normal Q-Q plot for the multivariate model) — referenced in
            the Supplementary Material, not required for the main narrative.
-Requires: results/*.json (run financial_model, rpaf_model, validation_analysis,
-          multivariate_validation first, or just run_all.py)
-Output:   figures/Fig1-5_*.png, figures/FigS1-3_*_supplementary.png
+Requires: results/*.json — run financial_model, rpaf_model, validation_analysis,
+          multivariate_validation, monte_carlo, heatmap_analysis first,
+          or just run_all.py.
+Output:   figures/Fig1-7_*.png, figures/FigS1-3_*_supplementary.png
 
 Run:  python figures.py
 """
@@ -28,6 +30,7 @@ from matplotlib.gridspec import GridSpec
 
 sys.path.insert(0, os.path.dirname(__file__))
 from parameters import COUNTRY_ORDER, DIMS, RPAF_WEIGHTS, DISCOUNT_RATE
+
 
 matplotlib.rcParams.update({
     "font.family": "DejaVu Serif",
@@ -412,6 +415,62 @@ def fig5_rpaf_bar(rpf):
     print("[Saved] figures/Fig4_RPAF_Bar.png")
 
 
+def fig6_montecarlo(mc_json="results/montecarlo_results.json",
+                     npv_path="results/mc_npv.npy", irr_path="results/mc_irr.npy"):
+    """Fig. 6: distribution of NPV and IRR across Monte Carlo draws (Table 8)."""
+    npvs = np.load(npv_path)
+    irrs = np.load(irr_path)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5), tight_layout=True)
+
+    ax1.hist(npvs, bins=50, color=BLUE, alpha=0.8, edgecolor="white")
+    ax1.axvline(0, color=RED, lw=1.5, ls="--")
+    ax1.axvline(np.median(npvs), color="black", lw=1.5, label="Median")
+    ax1.set_xlabel("NPV (Million THB)")
+    ax1.set_ylabel("Frequency")
+    ax1.set_title("(a)", fontweight="bold", loc="center")
+    ax1.legend(fontsize=8)
+
+    ax2.hist(irrs, bins=50, color=ORANGE, alpha=0.8, edgecolor="white")
+    ax2.axvline(DISCOUNT_RATE * 100, color=RED, lw=1.5, ls="--",
+                label=f"Discount rate ({DISCOUNT_RATE*100:.2f}%)")
+    ax2.axvline(np.nanmedian(irrs), color="black", lw=1.5, label="Median")
+    ax2.set_xlabel("IRR (%)")
+    ax2.set_ylabel("Frequency")
+    ax2.set_title("(b)", fontweight="bold", loc="center")
+    ax2.legend(fontsize=8)
+
+    fig.savefig("figures/Fig6_MonteCarlo.png", dpi=180, bbox_inches="tight")
+    plt.close()
+    print("[Saved] figures/Fig6_MonteCarlo.png")
+
+
+def fig7_heatmap(hm_json="results/heatmap_results.json"):
+    """Fig. 7: NPV as a joint function of self-consumption ratio and
+    export-credit rate, with the zero-NPV break-even contour (Section 3.7)."""
+    hm = json.load(open(hm_json))
+    sc = np.array(hm["sc_grid"])
+    ec = np.array(hm["ec_grid"])
+    grid = np.array(hm["npv_grid"])
+
+    fig, ax = plt.subplots(figsize=(7.5, 6), tight_layout=True)
+    c = ax.contourf(ec, sc * 100, grid, levels=20, cmap="RdYlGn")
+    cs = ax.contour(ec, sc * 100, grid, levels=[0], colors="black", linewidths=2)
+    ax.clabel(cs, fmt="NPV=0", fontsize=9)
+    cbar = fig.colorbar(c, ax=ax)
+    cbar.set_label("NPV (Million THB)")
+    ax.set_xlabel("Export-credit / net-billing rate (THB/kWh)")
+    ax.set_ylabel("Self-consumption ratio (%)")
+    ax.scatter([0], [70], color="blue", s=90, marker="*", zorder=5,
+               label="Baseline (SC=70%, x=0)")
+    ax.legend(fontsize=8, loc="lower right")
+
+    fig.savefig("figures/Fig7_Heatmap.png", dpi=180, bbox_inches="tight")
+    plt.close()
+    print("[Saved] figures/Fig7_Heatmap.png")
+
+
+
 def main():
     fin, rpf, val, mv = load_results()
     fig1_cashflow(fin)
@@ -419,11 +478,15 @@ def main():
     fig6_netbilling(fin)      # -> saved as Fig3_NetBilling.png
     fig5_rpaf_bar(rpf)        # -> saved as Fig4_RPAF_Bar.png
     fig7_multivariate(mv, val)  # -> saved as Fig5_Multivariate.png
+    if os.path.exists("results/montecarlo_results.json"):
+        fig6_montecarlo()     # -> saved as Fig6_MonteCarlo.png
+    if os.path.exists("results/heatmap_results.json"):
+        fig7_heatmap()        # -> saved as Fig7_Heatmap.png
     fig3_radar(rpf)           # -> supplementary, FigS1
     fig4_scatter(val)         # -> supplementary, FigS2
     figS3_diagnostics()       # -> supplementary, FigS3
     print("\nAll figures saved to figures/ "
-          "(Fig1-5 = main text, FigS1-3 = supplementary)")
+          "(Fig1-7 = main text, FigS1-3 = supplementary)")
 
 
 if __name__ == "__main__":

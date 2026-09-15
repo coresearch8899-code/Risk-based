@@ -3,3 +3,4 @@ scipy>=1.10
 pandas>=2.0
 matplotlib>=3.7
 statsmodels>=0.14
+numpy_financial>=1.0
